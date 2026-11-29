@@ -1,10 +1,10 @@
-# Publishes the addon to CurseForge, GitHub Releases and, when the TOC has an X-WoWI-ID,
-# WoWInterface, on every version tag push once the test suite passes
+# Publishes the addon to CurseForge, GitHub Releases and, when the TOC has an X-WoWI-ID /
+# X-Wago-ID, WoWInterface / Wago Addons, on every version tag push once the test suite passes
 # (e.g. `git tag v1.0.0-beta1 && git push origin v1.0.0-beta1`).
 #
 # This file is identical in every addon repo: the addon name is `package-as:` in .pkgmeta, the
-# CurseForge / WoWInterface project ids are the TOC's X-Curse-Project-ID / X-WoWI-ID, the game
-# versions come from `## Interface:`, and the package contents from .pkgmeta.
+# CurseForge / WoWInterface / Wago project ids are the TOC's X-Curse-Project-ID / X-WoWI-ID /
+# X-Wago-ID, the game versions come from `## Interface:`, and the package contents from .pkgmeta.
 #
 # The tag, `## Version:` in the TOC and the topmost CHANGELOG.md section must all name the same
 # version, suffix included, or the run fails before anything is uploaded. A tag with a suffix
@@ -18,6 +18,7 @@
 # Repository secrets (Settings > Secrets and variables > Actions):
 #   CF_API_KEY     - required; https://authors.curseforge.com/#/settings/api-tokens
 #   WOWI_API_TOKEN - only with X-WoWI-ID; WoWInterface File Control Panel > My API Tokens
+#   WAGO_API_TOKEN - only with X-Wago-ID; https://addons.wago.io/account/apikeys
 # GitHub Releases use the workflow's own GITHUB_TOKEN.
 name: Release
 
@@ -46,6 +47,7 @@ jobs:
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           WOWI_API_TOKEN: ${{ secrets.WOWI_API_TOKEN }}
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
         run: |
           addon=""
           if [ -f .pkgmeta ]; then
@@ -86,6 +88,18 @@ jobs:
             fi
             if [ -z "$WOWI_API_TOKEN" ]; then
               echo "::error::$addon.toc has an X-WoWI-ID but repository secret WOWI_API_TOKEN is not set"
+              exit 1
+            fi
+          fi
+
+          wago_id="$(toc_field X-Wago-ID)"
+          if [ -n "$wago_id" ]; then
+            if ! [[ "$wago_id" =~ ^[A-Za-z0-9]+$ ]]; then
+              echo "::error::$addon.toc '## X-Wago-ID: $wago_id' is not a Wago project id"
+              exit 1
+            fi
+            if [ -z "$WAGO_API_TOKEN" ]; then
+              echo "::error::$addon.toc has an X-Wago-ID but repository secret WAGO_API_TOKEN is not set"
               exit 1
             fi
           fi
@@ -136,6 +150,7 @@ jobs:
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           WOWI_API_TOKEN: ${{ secrets.WOWI_API_TOKEN }}
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
 
       # The packager names the zip {package-name}-{tag}, plus a -<flavor> suffix for a
