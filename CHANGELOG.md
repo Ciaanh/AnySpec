@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-03
+
+### Changed
+
+- **Retail 12.1.7**: the addon targets the new Retail patch (Interface 120107), so the game no longer lists it as out of date.
+
 ### Changed
 
 - Loading Blizzard's macro UI (for the macro limits) is no longer wrapped in `pcall`: an error
